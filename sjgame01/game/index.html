@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>一醉方休 Drunk Mathematician</title>
+<meta name="claude:search" content="一醉方休 (Drunk Mathematician): a browser puzzle game prototype in Simplified Chinese: a tipsy mathematician walks home through a four-dimensional maze. How drunk you are is the fourth dimension, so each sip moves you to a parallel world with different walls. Shows floating 3D platforms, bridges and ladders on a coloured ground that changes with each world. Includes eleven levels, five of which ask you to write a very short looping program that solves three different mazes at once, plus axis swapping, a custom maze maker and a check that the solution is unique. Similar to 4D maze and dimension-shifting puzzle games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Shrikhand&family=ZCOOL+KuaiLe&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-w="0">
+<main>
+  <section id="stage" aria-label="迷宫">
+    <svg id="chalk" aria-hidden="true" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice">
+      <g fill="#fff" font-family="Shrikhand, serif">
+        <text x="110" y="300" font-size="60" transform="rotate(-9 110 300)">x²+y²+z²+w²</text>
+        <text x="630" y="230" font-size="76" transform="rotate(7 630 230)">V−E=1</text>
+        <text x="600" y="545" font-size="66" transform="rotate(-6 600 545)">p₄≈0.193</text>
+        <text x="130" y="545" font-size="110" transform="rotate(9 130 545)">w=?</text>
+      </g>
+    </svg>
+    <canvas id="view" tabindex="0" aria-label="三维切片。方向键走路，R 和 F 爬梯子，Q 和 E 走看不见的方向"></canvas>
+    <header>
+      <h1 aria-label="一醉方休 Drunk Mathematician"><span id="zh" aria-hidden="true"></span> <span id="en" aria-hidden="true"></span></h1>
+      <nav id="levels" aria-label="关卡"></nav>
+      <p id="say" role="status"></p>
+    </header>
+    <div id="meter" aria-live="off"></div>
+    <div id="deck">
+      <div id="pad" role="group" aria-label="走路"></div>
+      <div id="dial"></div>
+      <div id="mid">
+        <div id="axes" role="group" aria-label="对调方向"></div>
+        <div id="slots" role="group" aria-label="口诀"></div>
+        <div id="palette" role="group" aria-label="口诀用字"></div>
+        <div id="tools" role="group" aria-label="工具">
+          <button id="undo">撤销</button><button id="hint">提示</button><button id="again">重来</button><button id="turn">转视角</button><button id="stagger" aria-pressed="false">乱走</button>
+        </div>
+      </div>
+      <div id="sip" role="group" aria-label="走看不见的方向"></div>
+    </div>
+    <div id="home" role="dialog" aria-labelledby="homeT" hidden>
+      <h2 id="homeT">到家了</h2>
+      <div id="homeB"></div>
+      <div class="row"><button id="next" class="hot">下一关</button><button id="replay">再走一次</button></div>
+    </div>
+  </section>
+  <aside>
+    <section>
+      <h2>怎么玩</h2>
+      <div id="crewRules" hidden></div>
+      <div id="rules">
+      <p>从酒馆走回家。你有多醉就是第四个方向：每喝一口，就换到隔壁的平行宇宙，人站在原地，墙却变了。家门只在清醒的宇宙里开。</p>
+      <ul class="key">
+        <li><i class="k ladder"></i>梯子，走上下</li>
+        <li><i class="k up"></i>这里能喝一口</li>
+        <li><i class="k down"></i>这里能醒一醒</li>
+        <li><i class="k ghost"></i>淡影，隔壁宇宙的路</li>
+      </ul>
+      <p class="small">点平台就会走过去，拖动画面能转视角。键盘：方向键走路，R、F 上下，E、Q 走看不见的方向，1、2、3 对调，Z 撤销，H 提示，T 转视角。</p>
+      </div>
+      <label class="sw" id="ghostL"><input type="checkbox" id="ghosts" checked>显示淡影</label>
+      <label class="sw"><input type="checkbox" id="sway" checked>喝醉时画面摇晃</label>
+    </section>
+    <section>
+      <h2>唯一解检查</h2>
+      <p id="verdict"></p>
+      <dl id="facts"></dl>
+      <button id="reveal">看答案的切换顺序</button>
+      <div id="answer" class="trail" hidden></div>
+    </section>
+    <section>
+      <h2>自定迷宫</h2>
+      <form id="custom">
+        <label for="cSize">每边几间房<select id="cSize"><option>2</option><option selected>3</option><option>4</option></select></label>
+        <label for="cWorlds">几个宇宙<select id="cWorlds"><option>2</option><option selected>3</option><option>4</option></select></label>
+        <label for="cExtra">多打通几面墙<select id="cExtra"><option>0</option><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+        <label for="cSeed">编号<input id="cSeed" type="number" min="1" max="999999" value="7" inputmode="numeric"></label>
+        <div class="row"><button class="hot">生成</button><button type="button" id="dice">随机编号</button></div>
+      </form>
+      <p class="small">不额外打通墙，路线一定唯一。再打通一面，就可能多出别的切换顺序。</p>
+    </section>
+    <section>
+      <h2>为什么是醉汉</h2>
+      <p>角谷静夫有句话：醉汉总会找到回家的路，醉鸟却可能永远迷路。在没有墙的无限网格里随机乱走，走回起点的机会是：</p>
+      <div class="bars" id="polya"></div>
+      <p class="small">数值见 <a href="https://mathworld.wolfram.com/PolyasRandomWalkConstants.html">Pólya 随机游走常数</a>。这里的迷宫有限，乱走迟早到家，只是很慢。</p>
+    </section>
+  </aside>
+</main>
+<script src="maze.js"></script>
+<script src="algo.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

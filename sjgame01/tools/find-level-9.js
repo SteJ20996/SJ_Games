@@ -1,0 +1,8 @@
+const M = require('../game/maze.js'), A = require('../game/algo.js'), D = [3, 3, 1, 1];
+const P = s => s.split(' ').map(x => { const [w, o] = x.includes(':') ? x.split(':') : ['', x]; return { op: o, when: w }; }), show = p => p.map(l => (l.when ? l.when + ':' : '') + l.op).join(' ');
+const maps = [], seen = new Set(); for (let s = 1; s < 9000; s++) { const m = M.make({ dims: D, seed: s }), k = m.open.join(''); if (seen.has(k)) continue; seen.add(k); const d = A.ring(m);
+  for (const h of [2, 4, 5, 7, 8]) { const f = p => { const t = []; const n = A.chant(m, d, P(p), 0, h, t); return [n, t.length - M.route(m, 0, h).length + 1]; }, R = f('go ok:back turn'), L = f('go hit:back turn'); maps.push({ s, h, R, L }); } }
+const r = M.rng(4), any = a => a[Math.floor(r() * a.length)], good = maps.filter(m => m.R[1] >= 4), slow = maps.filter(m => m.L[0] >= m.R[0] + 8), T0 = Date.now(), out = []; let n = 0;
+while (Date.now() - T0 < 25000) { const a = any(good), b = any(good), c = any(slow); if (a.s === b.s || b.s === c.s || a.s === c.s) continue; const dawn = Math.max(a.R[0], b.R[0], c.R[0]) + 2; if (Math.max(a.L[0], b.L[0], c.L[0]) < dawn + 4) continue; n++;
+  const L = { dims: [3, 3, 1, 3], worlds: [a, b, c].map(m => ({ seed: m.s })), homes: [a.h, b.h, c.h], ops: ['go', 'turn', 'back'], slots: 3, dawn }, res = A.search(A.build(L), L), ks = new Set(res.hits.map(h => show(h).split(' ').sort().join(' '))); if (ks.size !== 1) continue; out.push([res.routes.length, res.hits.length, dawn, L.worlds.map(w => w.seed), L.homes, [a, b, c].map(m => 'R' + m.R + ' L' + m.L), res.hits.map(show)]); }
+out.sort((a, b) => a[0] - b[0] || b[1] - a[1] || b[2] - a[2]); console.log('tried', n, 'good', out.length); out.slice(0, 5).forEach(o => console.log(JSON.stringify(o)));
