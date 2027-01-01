@@ -1,0 +1,28 @@
+// Every claim the game makes about its puzzles, checked by trying everything. No browser.
+const L = require('../game/logic.js'), E = require('../game/engine.js'), T = require('../game/story.js'), assert = require('assert'), { id, name } = L;
+const ok = (t, f) => { f(); console.log('ok  ' + t); };
+const worlds = p => p.map(c => Math.floor(c / 9)).filter((w, i, a) => !i || w !== a[i - 1]).join('');
+const paths = (f, a, b, bad = []) => { const out = [], on = [a], go = c => { if (c === b) return out.push([...on]); for (const x of L.exits(f, c)) if (x.open && !on.includes(x.to) && !bad.includes(x.to)) { on.push(x.to); go(x.to); on.pop(); } }; go(a); return out.sort((p, q) => p.length - q.length); };
+const rooms = (...f) => [...L.reach(Object.fromEntries(f.flat().map(k => [k, 1])), id('H0'))].map(name);
+
+ok('the night counts are real dates', () => { const d = (...a) => Date.UTC(...a) / 864e5; assert.deepEqual([d(2019, 9, 10) - d(1999, 11, 8), d(2024, 2, 20) - d(2019, 9, 10), d(2026, 11, 8) - d(2024, 2, 20), d(2026, 11, 31) - d(1999, 11, 8)], [7246, 1623, 993, 9885]); assert.equal(7246 + 1623 + 993, +E.PASS.hatch); });
+ok('each lock opens the part of the house the story says', () => {
+  assert.deepEqual(rooms().sort(), ['G0', 'H0', 'S0']);
+  const a = rooms('hatch', 'jar'); assert(a.includes('A0') && a.includes('O1') && !a.some(r => /[23]$/.test(r)) && !a.includes('D0') && !a.includes('O0'));
+  const b = rooms('hatch', 'jar', 'ladder', 'bloom'); assert(b.includes('A2') && !b.includes('C2') && !b.some(r => /3$/.test(r)));
+  const c = rooms('hatch', 'jar', 'ladder', 'bloom', 'song', 'cellar2', 'bolt', 'darkdoor'); assert.equal(c.length, 34); assert(!c.includes('O0') && !c.includes('T0'));
+});
+const mid = { hatch: 1, jar: 1, ladder: 1, bloom: 1, song: 1, cellar2: 1, darkdoor: 1 };
+ok('the terrace of the burnt house: one shortest way, through 2-3-2-1-2-3', () => { const p = paths(mid, id('C2'), id('T3')); assert.equal(worlds(p[0]), '232123'); assert(p.length === 1 || p[1].length > p[0].length); });
+ok('the flame: exactly one way home, 3-2-1-2-1-0, and not the shortest walk', () => { const f = { ...mid, bolt: 1 }, bad = [...L.WIND, ...L.WET, ...L.ALARM], p = paths(f, id('S3'), id('U0'), bad), free = paths(f, id('S3'), id('U0')); assert.equal(p.length, 1); assert.equal(worlds(p[0]), '321210'); assert(free[0].length < p[0].length); console.log('    ' + p[0].map(name).join(' ')); });
+ok('mirrors: many ways in one house, one pair of beams in both', () => { const M = E.MIRRORS, all = Array.from({ length: 256 }, (_, i) => [...Array(8)].map((_, k) => i >> k & 1 ? '/' : '\\').join('')), hit = h => all.filter(m => L.shine(M, h, m).hit), both = hit(0).filter(m => hit(1).includes(m)); assert(hit(0).length > 50 && hit(1).length > 50); assert.equal(new Set(both.map(m => [0, 1].map(h => L.shine(M, h, m).path.join(';')).join('|'))).size, 1); assert(!L.shine(M, 0, M.first).hit && !L.shine(M, 1, M.first).hit); console.log('    ', hit(0).length, hit(1).length, 'together', both.length); });
+ok('bookshelves: the missing volumes are 6, 2 and 9', () => { const [a, b, c] = T.SHELVES, miss = s => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(v => !s.includes(v)); assert.equal([miss(a), miss(b), miss([...c, 2, 4, 7])].join(''), E.PASS.safe); assert.equal(b.filter(v => v === 7).length, 2); });
+ok('clocks: one true time fits the note', () => { const r = L.clocks(E.FACES, ...E.GAP); assert.equal(r.length, 1); assert.equal(r[0].time, E.PASS.case); assert.equal(r[0].stopped, 1); });
+ok('plates: one of eight ways round fits each, and the fall is steady', () => { const S = E.fresh(); for (let i = 1; i < 4; i++) { let n = 0; for (let t = 0; t < 4; t++) for (const flip of [0, 1]) n += E.settled(i, { turn: t, flip }); assert.equal(n, 1); assert(!E.settled(i, S.plates[i])); } const y = [...E.SKY.comet, E.SKY.next].map(p => p[1]), d = y.slice(1).map((v, i) => v - y[i]); assert.deepEqual(d, [0, 1, 2, 3]); });
+const open = E.ALLOPEN, before = L.table({ ...open, merge: 0 }), T1 = L.table(open);
+ok('four at the dome: one shortest list of orders', () => { const r = L.sync(before, E.CREW.sync.starts, E.CREW.sync.homes); assert.equal(r.ways, 1); console.log('    ' + r.path.map(d => '右上左下'[d]).join(''), r.states, 'positions'); });
+const say = p => p.map(l => ({ '': '', hit: '撞墙才', ok: '走通才' })[l.when] + ({ go: '走', turn: '转', back: '反', read: '看', draw: '画' })[l.op]).join('，');
+ok('lamps: two lines are not enough, three are, and only by following a wall', () => { const two = L.search(T1, { ...E.CREW.lamps, slots: 2 }), r = L.search(T1, E.CREW.lamps); assert.equal(two.hits.length, 0); assert.equal(r.hits.length, 12); assert(r.hits.every(p => p.map(l => l.op).sort().join() === 'back,go,turn' && p.every(l => !!l.when === (l.op === 'back')))); // exactly the twelve ways to say "keep a hand on the wall"
+  console.log('    ', r.hits.length, 'of', r.total, r.hits.map(say).join(' / ')); });
+ok('home: nothing shorter, nothing without chalk', () => { for (const slots of [1, 2, 3]) assert.equal(L.search(T1, { ...E.CREW.home, slots }).hits.length, 0); const r = L.search(T1, E.CREW.home); assert(r.hits.length && r.hits.every(p => ['read', 'draw', 'turn', 'go'].every(o => p.some(l => l.op === o)))); assert.equal(L.search(T1, { ...E.CREW.home, ops: ['go', 'turn'] }).hits.length, 0); console.log('    ', r.hits.length, 'of', r.total, 'in', r.routes.length, 'ways:', r.routes.map(x => say(x[0])).join(' / ')); });
+ok('every room, lock and paper that is mentioned exists', () => { for (const [r, , , p, , ] of T.THINGS) { assert(id(r) >= 0 && id(r) < 36); assert.equal(p.length, 3); } for (const e of L.WAYS) if (e.lock && e.lock !== 'merge') assert(T.BLOCKED[e.lock], e.lock); });

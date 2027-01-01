@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>万屋归一</title>
+<meta name="claude:search" content="万屋归一 All Houses, One Night：浏览器里的解谜游戏。除夕夜走回老师留下的空屋，每喝一口酒就换到隔壁的平行宇宙，在四座屋子之间借火、借光、借四张底片，找回一颗没有回来的彗星。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&family=ZCOOL+XiaoWei&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC&text=%E5%9B%9E&display=swap"><!-- only 回: ZCOOL XiaoWei draws it as a solid block -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-w="0" data-mode="title">
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="shade" aria-hidden="true"></div>
+
+<main id="title">
+  <h1>万屋归一</h1>
+  <p class="sub">《一醉方休》与《观星者之屋》之后的那一夜</p>
+  <p class="pitch"><span>彗星没有回来。</span><span>你喝了一点酒，走回老师留下的空屋。</span><br><span>每多喝一口，屋子就换成隔壁的那一座。</span></p>
+  <div class="row" id="starts"></div>
+  <p class="small"><span>随时可以停，会自动存档。</span><span>开着声音更好，但没有一道题靠听。</span></p>
+</main>
+
+<header id="top" hidden>
+  <div id="place"><strong id="room"></strong><span id="house"></span></div>
+  <div id="glasses" role="img"></div>
+  <nav id="tools"></nav>
+</header>
+<div id="chips" role="group" aria-label="这间房里的东西和出口"></div>
+<div id="tags" aria-hidden="true"></div>
+<footer id="dock" hidden>
+  <div id="left"><ul id="goals" aria-label="现在要做的事"></ul><div id="bag" role="group" aria-label="身上带着"></div></div>
+  <div id="acts"></div>
+</footer>
+<section id="gang" hidden aria-label="四个我"></section>
+<section id="say" role="status" aria-live="polite" hidden><p class="who"></p><p class="text"></p><span class="more" aria-hidden="true"></span></section>
+<div id="toast" role="status" aria-live="polite"></div>
+<section id="film" hidden aria-live="polite"><p></p><button id="skip">跳过</button></section>
+<section id="end" hidden></section>
+<div id="veil" hidden><div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" tabindex="-1"><h2 id="sheet-h"></h2><button id="shut" aria-label="关上"></button><div id="body"></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="logic.js"></script>
+<script src="story.js"></script>
+<script src="engine.js"></script>
+<script src="build.js"></script>
+<script src="scene.js"></script>
+<script src="sound.js"></script>
+<script src="puzzles.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
