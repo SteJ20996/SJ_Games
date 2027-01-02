@@ -1,0 +1,3 @@
+// 把一关画成字：# 岩石，o 石头，= 石板，@ 人，* 终点，数字是圈的中心
+const Logic = require('../game/logic.js');
+module.exports = (L, s = Logic.fresh(L)) => { const pic = l => { const out = []; for (let y = L.h - 1; y >= 0; y--) { let r = ''; for (let x = 0; x < L.w; x++) { const i = Logic.at(s, l, x, y); r += !l && s.p[0] === x && s.p[1] === y ? '@' : i >= 0 ? (s.t[i].k === 'slab' ? '=' : 'o') : Logic.rock(L, s, l, x, y) ? '#' : L.goal[0] === x && L.goal[1] === y ? '*' : (L.rings || []).some(r => r[0] === x && r[1] === y) ? (L.rings.findIndex(r => r[0] === x && r[1] === y)) : '·'; } out.push(r); } return out; }; const a = pic(0), b = L.past ? pic(1) : a.map(() => ''); return a.map((r, i) => r + '   ' + b[i]).join('\n'); };

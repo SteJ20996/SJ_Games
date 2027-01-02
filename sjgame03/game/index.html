@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>神话未完</title>
+<meta name="claude:search" content="一个浏览器里的解谜小游戏，三关小样。照着传说过断桥、扶起倒下的塔，用两种能力：让一样东西倒流，把圈里的现在和从前对调。现在是蓝晒老照片的单色，从前是彩色。每过一关，会把解法连成一段没有停顿的回放。A side-view time puzzle platformer about rewinding objects and swapping past and present.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04182f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-hidden="true"></canvas>
+<svg id="marks" aria-hidden="true"></svg>
+<div id="spots"></div>
+<header id="hud" hidden>
+  <div id="where"><span id="year"></span><b id="name"></b></div>
+  <nav><button id="hint" type="button">提示</button><button id="undo" type="button" title="Z">撤销</button><button id="again" type="button" title="R">重来</button><button id="mute" type="button" aria-pressed="false" title="M">声音开</button></nav>
+</header>
+<p id="say" role="status" aria-live="polite"></p>
+<div id="pad" hidden><button id="left" type="button" aria-label="往左走"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button id="right" type="button" aria-label="往右走"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div>
+<p id="reel" hidden></p><button id="skip" type="button" hidden>跳过</button>
+<section id="card" class="loading"><h1>神话未完</h1><p class="small">正在冲洗照片……</p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="logic.js"></script><script src="levels.js"></script><script src="sound.js"></script><script src="world.js"></script><script src="scene.js"></script><script src="game.js"></script>
+<script>{ const fail = t => { document.querySelector('#card').className = 'loading'; document.querySelector('#card').hidden = false; document.querySelector('#card .small').textContent = t; }; if (!window.THREE) fail('画面的程序库没有载到。检查一下网络，再重新打开。'); else try { Game.boot(); } catch (e) { console.error(e); fail('这台设备开不了三维画面。换一个浏览器试试。'); } }</script>
+</body>
+</html>

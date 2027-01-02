@@ -1,0 +1,37 @@
+:root{color-scheme:dark;--deep:#04182f;--blue:#0f4f86;--sky:#7fb6d3;--paper:#f5f1e4;--brass:#ffc163;--red:#d5432f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--deep);color:var(--paper);font:500 17px/1.55 "Noto Serif SC","Songti SC","Source Han Serif SC",serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
+#view,#marks,#spots{position:fixed;inset:0;width:100%;height:100%}#view{display:block}#marks,#spots{pointer-events:none}#spots{overflow:hidden}
+button{font:inherit;font-weight:700;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:3px}
+
+/* 场景里能点的东西 */
+.spot{position:absolute;left:0;top:0;pointer-events:auto;padding:0;border-radius:10px;touch-action:none}.spot.ring{border-radius:50%}.spot:focus-visible{outline-offset:-2px}.deaf{pointer-events:none}
+.spot.call::after,.spot.lost::after{content:"";position:absolute;inset:-5px;border:3px solid var(--brass);border-radius:inherit;animation:call 1.5s ease-in-out infinite;pointer-events:none}
+.spot.lost::after{inset:auto 0 0;margin:auto;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffe9bd 0 20%,#ffc16388 45%,transparent 70%);border:0}
+@keyframes call{50%{opacity:.35;transform:scale(1.05)}}
+#marks rect{fill:none;stroke:var(--brass);stroke-width:2;stroke-dasharray:6 5;opacity:.8}#marks line{stroke:var(--brass);stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round;opacity:.8}#marks .hot{opacity:1;stroke-width:3}#marks{filter:drop-shadow(0 0 1.5px #04182f) drop-shadow(0 0 1px #04182f)}
+#marks circle{fill:none;stroke:#fff6dc;stroke-width:2;stroke-dasharray:3 9;stroke-linecap:round;opacity:.85}#marks circle.gone{opacity:0}#marks circle.dim{opacity:.28}
+
+/* 上面一排 */
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:calc(34px + env(safe-area-inset-top)) max(36px,env(safe-area-inset-right)) 0 max(44px,env(safe-area-inset-left));pointer-events:none;text-shadow:0 1px 6px var(--deep),0 0 2px var(--deep)}
+#where{display:flex;flex-direction:column;line-height:1.25;padding-top:5px}#year{font-size:14px}#name{font-size:24px;font-weight:900}
+nav{display:flex;gap:2px;pointer-events:auto}nav button{min-width:52px;min-height:44px;padding:0 9px;font-size:15px;text-shadow:inherit;border-radius:8px;white-space:nowrap}nav button:hover{background:#04182faa}
+#say{position:fixed;left:50%;bottom:calc(42px + env(safe-area-inset-bottom));transform:translate(-50%,10px);margin:0;max-width:min(620px,calc(100vw - 210px));width:max-content;padding:9px 20px;text-align:center;font-size:19px;font-weight:700;line-height:1.45;background:var(--paper);color:var(--deep);border-radius:3px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-wrap:balance}
+#say.on{opacity:1;transform:translate(-50%,0)}
+#pad{position:fixed;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 max(40px,env(safe-area-inset-left));pointer-events:none}
+#pad button{pointer-events:auto;width:64px;height:64px;border-radius:50%;background:#04182f99;border:2px solid #f5f1e4bb;display:grid;place-items:center;touch-action:none}#pad button.on{background:var(--paper);color:var(--deep)}#pad svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#reel,#skip{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));margin:0;text-shadow:0 1px 6px var(--deep)}#reel{left:38px;font-size:19px;font-weight:700;line-height:44px}#skip{right:34px;min-height:44px;padding:0 14px;font-size:16px}.filming #skip,.filming #reel{visibility:hidden}
+
+/* 大字 */
+#card{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:max(7vh,40px) max(9vw,34px);z-index:5;transition:opacity .3s}
+#card.off{opacity:0}#card h1,#card h2{margin:0;font-weight:900;line-height:1.14;text-wrap:balance}#card h1{font-size:clamp(58px,11vw,136px);letter-spacing:.02em}#card h2{font-size:clamp(28px,4.6vw,56px);max-width:17em}#card p{margin:0}
+.top{font-size:18px;font-weight:700;color:var(--brass);padding-bottom:10px}.small{font-size:18px;padding-top:14px;max-width:30em}.row{display:flex;flex-wrap:wrap;gap:10px 12px;padding-top:26px;align-items:center}.row:empty{display:none}
+.row button{min-height:48px;padding:0 20px;font-size:18px;border:2px solid #f5f1e499;border-radius:4px;background:#04182f88}.row button:hover{border-color:var(--paper)}.row .main{background:var(--paper);color:var(--deep);border-color:var(--paper);padding:0 30px;font-weight:900}.row .main:hover{background:var(--brass);border-color:var(--brass)}
+.title,.end{justify-content:flex-end!important;background:linear-gradient(0deg,#04182fd9 0,#04182f8c 34%,transparent 66%);text-shadow:0 2px 18px #04182f99}.title .row button,.end .row button{text-shadow:none}
+.legend,.loading{align-items:center!important;text-align:center;background:var(--deep)}.legend h2{max-width:13em}.line{justify-content:flex-end!important;align-items:center!important;text-align:center;text-shadow:0 2px 16px var(--deep),0 0 4px var(--deep);pointer-events:none;padding-bottom:11vh!important}
+.high{justify-content:flex-start!important;padding-top:20vh!important}.hint{background:#04182fd0}
+@media(max-width:640px){#hud{padding-left:22px;padding-right:12px;flex-wrap:wrap;gap:0 8px}#where{flex-direction:row;align-items:baseline;gap:8px}#name{font-size:21px}nav{margin-left:auto}nav button{min-width:46px;padding:0 6px}#say{bottom:calc(112px + env(safe-area-inset-bottom));max-width:calc(100vw - 44px);font-size:18px;padding:8px 16px}#pad button{width:76px;height:76px}#card{padding:60px 30px}#reel{left:26px}#skip{right:20px}}
+@media(max-height:460px){#name{font-size:19px}#hud{padding-top:12px}#pad button{width:58px;height:58px}#say{font-size:16px;bottom:24px}#card{padding-block:28px}#card h1{font-size:64px}.row{padding-top:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
